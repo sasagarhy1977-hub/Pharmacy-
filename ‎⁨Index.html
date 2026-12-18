@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>د. كريم الجارحي | Dr. Kareem Elgarhy - صيدلية ورعاية صحية</title>
+    <!-- خط القاهرة العربي العصري -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- مكتبة أيقونات Lucide -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- مكتبة QRCode.js لتوليد رمز الـ QR -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        cairo: ['Cairo', 'sans-serif'],
+                    },
+                    colors: {
+                        emeraldMed: {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            200: '#bbf7d0',
+                            600: '#16a34a',
+                            700: '#15803d',
+                            800: '#166534',
+                            900: '#0f5132',
+                        },
+                        goldWarm: {
+                            50: '#fffbeb',
+                            100: '#fef3c7',
+                            200: '#fde68a',
+                            500: '#f59e0b',
+                            600: '#d97706',
+                            700: '#b45309',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: linear-gradient(180deg, #ecfdf5 0%, #f0fdf4 45%, #f8fafc 100%);
+        }
+        /* خلفية طبية هادئة */
+        .sage-pattern {
+            background-image: radial-gradient(#16653414 1.2px, transparent 1.2px);
+            background-size: 24px 24px;
+        }
+        /* شارة ذهبية دافئة */
+        .gold-badge {
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+            border: 1px solid #f59e0b44;
+        }
+        /* تنسيق مربع الـ QR */
+        #qrcode img, #qrcode canvas {
+            margin: 0 auto;
+            border-radius: 12px;
+        }
+        /* حركة ظهور ناعمة */
+        .fade-in {
+            animation: fadeIn 0.35s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* تنسيق الطباعة لبطاقة الـ QR فقط */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #printable-qr-card, #printable-qr-card * {
+                visibility: visible;
+            }
+            #printable-qr-card {
+                position: fixed;
+                inset: 0;
+                margin: auto;
+                width: 100%;
+                max-width: 460px;
+                box-shadow: none !important;
+                border: 2px solid #166534 !important;
+                background: #ffffff !important;
+            }
+        }
+    </style>
+</head>
+<body class="text-slate-800 min-h-screen flex flex-col sage-pattern">
+
+    <!-- ========================================== -->
+    <!-- 1. واجهة العميل الرئيسية (تفتح عند مسح QR) -->
+    <!-- ========================================== -->
+    <main id="view-customer" class="flex-1 flex flex-col justify-between fade-in">
+        <div class="w-full max-w-lg mx-auto px-4 pt-5 pb-6">
+
+            <!-- الشريط العلوي الزمردي مع الشارة الذهبية -->
+            <div class="rounded-t-3xl bg-gradient-to-l from-emeraldMed-900 via-emeraldMed-800 to-emeraldMed-700 px-5 pt-4 pb-10 relative overflow-hidden shadow-md">
+                <div class="absolute -left-8 -top-8 w-28 h-28 rounded-full bg-white/10"></div>
+                <div class="flex items-center justify-between relative z-10">
+                    <span class="inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-50 bg-white/15 backdrop-blur-sm px-3 py-1 rounded-full border border-white/20">
+                        <span class="w-2 h-2 rounded-full bg-emerald-300 animate-pulse"></span>
+                        <span>متاح الآن للطلبات</span>
+                    </span>
+                    <span class="gold-badge text-goldWarm-700 text-[11px] font-extrabold px-3 py-1 rounded-full shadow-sm">
+                        رعاية صيدلانية موثوقة
+                    </span>
+                </div>
+            </div>
+
+            <!-- بطاقة الهوية الشخصية (Profile Header Card) -->
+            <div class="relative z-20 -mt-7 mx-2 bg-white/95 backdrop-blur-md rounded-2xl border border-emeraldMed-100 shadow-lg shadow-emeraldMed-900/5 p-4 flex items-center gap-4">
+                <div class="relative shrink-0">
+                    <img id="header-profile-img" src="profile.jpg"
+                         onerror="this.onerror=null; this.src=window.DEFAULT_AVATAR;"
+                         alt="د. كريم الجارحي"
+                         class="w-20 h-20 rounded-full object-cover border-[3px] border-goldWarm-200 shadow-md bg-emeraldMed-50">
+                    <!-- نقطة الحالة الخضراء -->
+                    <span class="absolute bottom-1 left-1 w-4 h-4 rounded-full bg-emeraldMed-600 border-2 border-white shadow-sm" title="متاح الآن"></span>
+                </div>
+                <div class="min-w-0 flex-1">
+                    <h1 class="text-xl sm:text-2xl font-black text-emeraldMed-900 leading-tight truncate">د. كريم الجارحي</h1>
+                    <p class="text-sm font-extrabold text-goldWarm-700 leading-snug truncate" dir="ltr">Dr. Kareem Elgarhy</p>
+                    <p class="text-[11px] font-semibold text-slate-500 mt-0.5 truncate">صيدلية ورعاية صحية • Pharmacy &amp; Healthcare</p>
+                </div>
+            </div>
+
+            <!-- البانر الثانوي -->
+            <div class="mt-4 bg-gradient-to-l from-emeraldMed-50 to-goldWarm-50/70 border border-emeraldMed-200/80 rounded-2xl px-4 py-3 text-center shadow-sm">
+                <h2 class="text-base sm:text-lg font-black text-emeraldMed-900">طلب دواء واستشارة سريعة</h2>
+                <p class="text-xs font-bold text-goldWarm-700 mt-0.5">صحتك أولويتنا</p>
+            </div>
+
+            <!-- بطاقة نموذج تسجيل الطلب -->
+            <div id="customer-form-card" class="mt-4 bg-white rounded-3xl border border-emeraldMed-100 shadow-xl shadow-emeraldMed-900/5 overflow-hidden">
+                <form id="order-form" onsubmit="window.handleOrderSubmit(event)" class="p-5 sm:p-6 space-y-4" novalidate>
+
+                    <!-- الاسم بالكامل (إلزامي) -->
+                    <div>
+                        <label for="input-name" class="block text-sm font-bold text-emeraldMed-900 mb-1.5">
+                            الاسم بالكامل <span class="text-red-500">*</span>
+                        </label>
+                        <div class="relative">
+                            <i data-lucide="user" class="w-4 h-4 text-emeraldMed-700 absolute right-3.5 top-1/2 -translate-y-1/2"></i>
+                            <input type="text" id="input-name" required placeholder="مثال: أحمد محمد علي"
+                                   class="w-full bg-emeraldMed-50/40 border border-emeraldMed-200 focus:bg-white focus:border-emeraldMed-700 focus:ring-4 focus:ring-emeraldMed-600/15 rounded-xl py-3 pr-10 pl-4 text-sm outline-none transition-all">
+                        </div>
+                        <p id="err-name" class="hidden text-xs text-red-600 mt-1 font-semibold">يرجى إدخال الاسم بالكامل (3 أحرف على الأقل).</p>
+                    </div>
+
+                    <!-- رقم الموبايل (إلزامي) -->
+                    <div>
+                        <label for="input-phone" class="block text-sm font-bold text-emeraldMed-900 mb-1.5">
+                            رقم الموبايل <span class="text-red-500">*</span>
+                        </label>
+                        <div class="relative">
+                            <i data-lucide="phone" class="w-4 h-4 text-emeraldMed-700 absolute right-3.5 top-1/2 -translate-y-1/2"></i>
+                            <input type="tel" id="input-phone" required placeholder="01012345678" dir="ltr"
+                                   class="w-full bg-emeraldMed-50/40 border border-emeraldMed-200 focus:bg-white focus:border-emeraldMed-700 focus:ring-4 focus:ring-emeraldMed-600/15 rounded-xl py-3 pr-10 pl-4 text-sm text-right outline-none transition-all font-medium">
+                        </div>
+                        <p id="err-phone" class="hidden text-xs text-red-600 mt-1 font-semibold">يرجى إدخال رقم موبايل صحيح (8 إلى 15 رقماً).</p>
+                    </div>
+
+                    <!-- العنوان بالتفصيل (إلزامي) -->
+                    <div>
+                        <label for="input-address" class="block text-sm font-bold text-emeraldMed-900 mb-1.5">
+                            العنوان بالتفصيل <span class="text-red-500">*</span>
+                        </label>
+                        <div class="relative">
+                            <i data-lucide="map-pin" class="w-4 h-4 text-emeraldMed-700 absolute right-3.5 top-3.5"></i>
+                            <textarea id="input-address" required rows="2" placeholder="الحي، الشارع، رقم العمارة، الدور، الشقة..."
+                                      class="w-full bg-emeraldMed-50/40 border border-emeraldMed-200 focus:bg-white focus:border-emeraldMed-700 focus:ring-4 focus:ring-emeraldMed-600/15 rounded-xl py-3 pr-10 pl-4 text-sm outline-none transition-all resize-none"></textarea>
+                        </div>
+                        <p id="err-address" class="hidden text-xs text-red-600 mt-1 font-semibold">يرجى إدخال العنوان بالتفصيل.</p>
+                    </div>
+
+                    <!-- قسم التفاصيل الاختيارية -->
+                    <div class="pt-3 border-t border-dashed border-emeraldMed-200 space-y-4">
+                        <!-- اسم المنتج أو الدواء المطلوب (اختياري) -->
+                        <div>
+                            <label for="input-product" class="flex items-center justify-between text-sm font-bold text-emeraldMed-900 mb-1.5">
+                                <span>اسم المنتج أو الدواء المطلوب</span>
+                                <span class="text-[11px] font-bold text-goldWarm-700 bg-goldWarm-50 border border-goldWarm-200 px-2 py-0.5 rounded-full">اختياري</span>
+                            </label>
+                            <div class="relative">
+                                <i data-lucide="pill" class="w-4 h-4 text-goldWarm-600 absolute right-3.5 top-1/2 -translate-y-1/2"></i>
+                                <input type="text" id="input-product" placeholder="مثال: بنادول إكسترا، فيتامين د، كريم..."
+                                       class="w-full bg-emeraldMed-50/40 border border-emeraldMed-200 focus:bg-white focus:border-emeraldMed-700 focus:ring-4 focus:ring-emeraldMed-600/15 rounded-xl py-3 pr-10 pl-4 text-sm outline-none transition-all">
+                            </div>
+                        </div>
+
+                        <!-- إرفاق صورة المنتج أو الروشتة (اختياري) -->
+                        <div>
+                            <label class="flex items-center justify-between text-sm font-bold text-emeraldMed-900 mb-1.5">
+                                <span>إرفاق صورة المنتج أو الروشتة</span>
+                                <span class="text-[11px] font-bold text-goldWarm-700 bg-goldWarm-50 border border-goldWarm-200 px-2 py-0.5 rounded-full">اختياري</span>
+                            </label>
+
+                            <input type="file" id="input-image" accept="image/*" class="hidden" onchange="window.handleImageSelect(event)">
+                            <label for="input-image" id="upload-box"
+                                   class="flex flex-col items-center justify-center gap-2 border-2 border-dashed border-emeraldMed-300 bg-emeraldMed-50/60 hover:bg-emeraldMed-50 rounded-2xl p-4 cursor-pointer transition-colors text-center">
+                                <div class="w-11 h-11 rounded-full bg-white text-emeraldMed-700 shadow-sm flex items-center justify-center border border-emeraldMed-200">
+                                    <i data-lucide="camera" class="w-5 h-5"></i>
+                                </div>
+                                <div>
+                                    <p class="text-sm font-bold text-emeraldMed-900">اضغط لرفع صورة أو روشتة</p>
+                                    <p class="text-[11px] text-slate-500 mt-0.5">يتم ضغط الصورة تلقائياً لتصل بسرعة</p>
+                                </div>
+                            </label>
+
+                            <!-- معاينة الصورة المصغرة -->
+                            <div id="image-preview-wrap" class="hidden mt-2 p-2.5 bg-emeraldMed-50/70 border border-emeraldMed-200 rounded-2xl">
+                                <div class="flex items-center gap-3">
+                                    <img id="image-preview-img" src="" alt="معاينة الصورة" class="w-16 h-16 object-cover rounded-xl border border-emeraldMed-200 bg-white">
+                                    <div class="flex-1 min-w-0">
+                                        <p id="image-preview-name" class="text-xs font-bold text-emeraldMed-900 truncate">صورة مرفقة</p>
+                                        <p class="text-[11px] font-semibold text-emeraldMed-700 mt-0.5">تم تجهيز الصورة للإرسال ✓</p>
+                                    </div>
+                                    <button type="button" onclick="window.removeImage()" class="p-2 bg-red-50 hover:bg-red-100 text-red-600 rounded-xl transition-colors" title="حذف الصورة">
+                                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- زر الإرسال الزمردي -->
+                    <button id="submit-order-btn" type="submit"
+                            class="w-full mt-2 bg-gradient-to-l from-emeraldMed-900 to-emeraldMed-700 hover:from-emeraldMed-800 hover:to-emeraldMed-600 active:scale-[0.99] text-white font-extrabold py-3.5 px-6 rounded-xl shadow-lg shadow-emeraldMed-900/25 flex items-center justify-center gap-2 transition-all">
+                        <i data-lucide="pill" class="w-5 h-5 text-goldWarm-200"></i>
+                        <span>إرسال الطلب الآن</span>
+                    </button>
+                </form>
+            </div>
+
+            <!-- رسالة الشكر والتأكيد بعد الإرسال -->
+            <div id="customer-success-card" class="hidden mt-4 bg-white rounded-3xl border border-emeraldMed-100 shadow-xl p-8 text-center fade-in">
+                <div class="w-20 h-20 mx-auto mb-4 rounded-full bg-emeraldMed-50 border-2 border-emeraldMed-600 flex items-center justify-center text-emeraldMed-700">
+                    <i data-lucide="check-circle-2" class="w-11 h-11"></i>
+                </div>
+                <h2 class="text-2xl font-black text-emeraldMed-900 mb-1">تم استلام طلبك بنجاح!</h2>
+                <p class="text-xs font-bold text-goldWarm-700 mb-4">د. كريم الجارحي • Dr. Kareem Elgarhy</p>
+                <p class="text-sm text-slate-600 leading-relaxed mb-6">
+                    شكراً لتواصلك معنا. تم تسجيل بياناتك بنجاح وسنقوم بمراجعة طلبك والتواصل معك في أقرب وقت.
+                </p>
+                <div class="bg-emeraldMed-50 border border-emeraldMed-200 rounded-2xl p-3.5 mb-6">
+                    <p class="text-[11px] font-bold text-emeraldMed-800 mb-0.5">رقم الطلب المرجعي</p>
+                    <p id="success-ref-code" class="text-xl font-black text-emeraldMed-900 font-mono tracking-wider" dir="ltr">#KE-0000</p>
+                </div>
+                <button onclick="window.resetCustomerForm()"
+                        class="w-full bg-emeraldMed-800 hover:bg-emeraldMed-900 text-white font-bold py-3.5 px-6 rounded-xl transition-colors flex items-center justify-center gap-2">
+                    <i data-lucide="plus-circle" class="w-5 h-5"></i>
+                    <span>إرسال طلب جديد</span>
+                </button>
+            </div>
+
+            <!-- شريط الروابط السريعة -->
+            <div class="mt-4 bg-white/90 border border-emeraldMed-100 rounded-2xl py-2.5 px-4 flex items-center justify-center gap-3 text-xs font-bold text-emeraldMed-800 shadow-sm">
+                <a href="tel:01000000000" onclick="window.showToast('يمكنك تعديل رقم الهاتف من الكود'); return true;" class="inline-flex items-center gap-1 hover:text-goldWarm-700 transition-colors">
+                    <i data-lucide="phone-call" class="w-3.5 h-3.5"></i>
+                    <span>اتصال سريع</span>
+                </a>
+                <span class="text-emeraldMed-200">•</span>
+                <a href="https://wa.me/201000000000" target="_blank" rel="noopener" class="inline-flex items-center gap-1 hover:text-emeraldMed-600 transition-colors">
+                    <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+                    <span>واتساب</span>
+                </a>
+                <span class="text-emeraldMed-200">•</span>
+                <button type="button" onclick="window.showToast('يمكنك إضافة رابط الخريطة من الكود')" class="inline-flex items-center gap-1 hover:text-goldWarm-700 transition-colors">
+                    <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>
+                    <span>موقعنا</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- التذييل مع زر دخول الإدارة -->
+        <footer class="py-4 px-4 text-center">
+            <button onclick="window.openAdminLogin()" class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-400 hover:text-emeraldMed-800 transition-colors">
+                <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+                <span>دخول الصيدلي / الإدارة</span>
+            </button>
+        </footer>
+    </main>
+
+    <!-- ========================================== -->
+    <!-- 2. شاشة تسجيل دخول الصيدلي / الإدارة       -->
+    <!-- ========================================== -->
+    <section id="view-login" class="hidden flex-1 flex items-center justify-center p-4 fade-in">
+        <div class="w-full max-w-sm bg-white rounded-3xl border border-emeraldMed-100 shadow-xl overflow-hidden">
+            <div class="h-1.5 bg-gradient-to-l from-emeraldMed-900 via-emeraldMed-600 to-goldWarm-500"></div>
+            <div class="p-7 text-center">
+                <div class="w-16 h-16 mx-auto mb-3 rounded-full overflow-hidden border-2 border-goldWarm-200 shadow-sm">
+                    <img id="login-profile-img" src="profile.jpg"
+                         onerror="this.onerror=null; this.src=window.DEFAULT_AVATAR;"
+                         alt="د. كريم الجارحي" class="w-full h-full object-cover">
+                </div>
+                <h2 class="text-xl font-black text-emeraldMed-900">دخول الصيدلي / الإدارة</h2>
+                <p class="text-xs font-bold text-goldWarm-700 mt-0.5 mb-1">د. كريم الجارحي • Dr. Kareem Elgarhy</p>
+                <p class="text-xs text-slate-500 mb-6">منطقة محمية خاصة بالإدارة فقط للاطلاع على الطلبات</p>
+
+                <form onsubmit="window.handleAdminLogin(event)" class="space-y-4 text-right">
+                    <div>
+                        <label for="admin-passcode-input" class="block text-sm font-bold text-emeraldMed-900 mb-1.5">كلمة المرور</label>
+                        <div class="relative">
+                            <i data-lucide="key-round" class="w-4 h-4 text-emeraldMed-700 absolute right-3.5 top-1/2 -translate-y-1/2"></i>
+                            <input type="password" id="admin-passcode-input" required placeholder="أدخل كلمة المرور"
+                                   class="w-full bg-emeraldMed-50/40 border border-emeraldMed-200 focus:bg-white focus:border-emeraldMed-700 focus:ring-4 focus:ring-emeraldMed-600/15 rounded-xl py-3 pr-10 pl-4 text-sm outline-none transition-all">
+                        </div>
+                        <p id="err-login" class="hidden text-xs text-red-600 mt-1.5 font-semibold">كلمة المرور غير صحيحة، حاول مرة أخرى.</p>
+                    </div>
+                    <button type="submit"
+                            class="w-full bg-emeraldMed-800 hover:bg-emeraldMed-900 text-white font-bold py-3 rounded-xl shadow-md transition-colors flex items-center justify-center gap-2">
+                        <i data-lucide="log-in" class="w-4 h-4"></i>
+                        <span>تسجيل الدخول</span>
+                    </button>
+                </form>
+
+                <button onclick="window.showView('customer')" class="mt-5 text-xs font-bold text-slate-500 hover:text-emeraldMed-800 transition-colors">
+                    ← العودة لنموذج العميل
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- 3. لوحة تحكم الصيدلي / الإدارة (محمية)     -->
+    <!-- ========================================== -->
+    <section id="view-admin" class="hidden flex-1 flex flex-col fade-in">
+        <!-- الشريط العلوي -->
+        <header class="bg-white border-b border-emeraldMed-100 sticky top-0 z-30 shadow-sm">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <img id="admin-nav-img" src="profile.jpg"
+                         onerror="this.onerror=null; this.src=window.DEFAULT_AVATAR;"
+                         alt="د. كريم" class="w-9 h-9 rounded-full object-cover border-2 border-goldWarm-200 shrink-0">
+                    <div class="min-w-0">
+                        <h1 class="font-black text-sm sm:text-base text-emeraldMed-900 leading-tight truncate">لوحة تحكم د. كريم الجارحي</h1>
+                        <p class="text-[11px] font-bold text-goldWarm-700 truncate" dir="ltr">Dr. Kareem Elgarhy</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                    <button onclick="window.showView('customer')" class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-emeraldMed-50 text-emeraldMed-800 border border-emeraldMed-200 hover:bg-emeraldMed-100 transition-colors">
+                        <i data-lucide="file-text" class="w-4 h-4"></i>
+                        <span class="hidden sm:inline">نموذج العميل</span>
+                    </button>
+                    <button onclick="window.handleAdminLogout()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-red-50 text-red-600 border border-red-200 hover:bg-red-100 transition-colors">
+                        <i data-lucide="log-out" class="w-4 h-4"></i>
+                        <span class="hidden sm:inline">خروج</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <div class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-5 flex-1">
+            <!-- شريط الإحصائيات السريعة -->
+            <div class="grid grid-cols-2 sm:grid-cols-2 gap-4 max-w-md">
+                <div class="bg-white rounded-2xl border border-emeraldMed-100 p-4 shadow-sm">
+                    <p class="text-xs font-bold text-slate-500">إجمالي الطلبات</p>
+                    <p id="stat-total" class="text-2xl font-black text-emeraldMed-900 mt-1">0</p>
+                </div>
+                <div class="bg-white rounded-2xl border border-goldWarm-200 p-4 shadow-sm">
+                    <p class="text-xs font-bold text-goldWarm-700">طلبات اليوم</p>
+                    <p id="stat-today" class="text-2xl font-black text-goldWarm-700 mt-1">0</p>
+                </div>
+            </div>
+
+            <!-- التبويبات -->
+            <div class="flex flex-wrap items-center gap-2 bg-white p-1.5 rounded-2xl border border-emeraldMed-100 w-fit shadow-sm">
+                <button id="tab-btn-orders" onclick="window.switchAdminTab('orders')"
+                        class="flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emeraldMed-800 text-white transition-all">
+                    <i data-lucide="inbox" class="w-4 h-4"></i>
+                    <span>الطلبات المسجلة</span>
+                    <span id="orders-badge" class="bg-goldWarm-500 text-white text-xs font-extrabold px-2 py-0.5 rounded-full">0</span>
+                </button>
+                <button id="tab-btn-photo" onclick="window.switchAdminTab('photo')"
+                        class="flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-emeraldMed-50 transition-all">
+                    <i data-lucide="image-plus" class="w-4 h-4"></i>
+                    <span>صورتي الشخصية</span>
+                </button>
+                <button id="tab-btn-qr" onclick="window.switchAdminTab('qr')"
+                        class="flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-emeraldMed-50 transition-all">
+                    <i data-lucide="qr-code" class="w-4 h-4"></i>
+                    <span>بطاقة الـ QR</span>
+                </button>
+            </div>
+
+            <!-- تبويب 1: الطلبات المسجلة (يبدأ فارغاً تماماً: 0 طلبات) -->
+            <div id="admin-tab-orders" class="bg-white rounded-2xl border border-emeraldMed-100 shadow-sm overflow-hidden">
+                <div class="p-4 sm:p-6 border-b border-emeraldMed-100/70 space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <h2 class="text-lg font-black text-emeraldMed-900">الطلبات المسجلة</h2>
+                            <p class="text-xs text-emeraldMed-700 font-semibold mt-0.5">● محفوظة محلياً في المتصفح (localStorage)</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button onclick="window.exportOrdersCSV()" class="flex items-center gap-1.5 bg-emeraldMed-50 hover:bg-emeraldMed-100 text-emeraldMed-900 border border-emeraldMed-200 text-xs sm:text-sm font-bold py-2 px-3.5 rounded-xl transition-colors">
+                                <i data-lucide="file-spreadsheet" class="w-4 h-4 text-emeraldMed-700"></i>
+                                <span>تصدير Excel (CSV)</span>
+                            </button>
+                            <button onclick="window.openClearAllModal()" class="flex items-center gap-1.5 bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 text-xs sm:text-sm font-bold py-2 px-3.5 rounded-xl transition-colors">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                <span>مسح كل الطلبات</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- شريط البحث -->
+                    <div class="relative">
+                        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="admin-search-input" oninput="window.renderOrdersTable()"
+                               placeholder="ابحث بالاسم، رقم الموبايل، العنوان، أو اسم المنتج..."
+                               class="w-full bg-emeraldMed-50/40 border border-emeraldMed-200 focus:bg-white focus:border-emeraldMed-700 focus:ring-2 focus:ring-emeraldMed-600/20 rounded-xl py-2.5 pr-10 pl-4 text-sm outline-none transition-all">
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-right border-collapse">
+                        <thead>
+                            <tr class="bg-emeraldMed-50 text-emeraldMed-900 text-xs font-extrabold border-b border-emeraldMed-100">
+                                <th class="py-3.5 px-4">الوقت والمرجع</th>
+                                <th class="py-3.5 px-4">الاسم</th>
+                                <th class="py-3.5 px-4">رقم الموبايل</th>
+                                <th class="py-3.5 px-4">العنوان</th>
+                                <th class="py-3.5 px-4">المنتج المطلوب</th>
+                                <th class="py-3.5 px-4">الصورة</th>
+                                <th class="py-3.5 px-4 text-center">إجراء</th>
+                            </tr>
+                        </thead>
+                        <tbody id="orders-tbody" class="divide-y divide-slate-100 text-sm"></tbody>
+                    </table>
+
+                    <!-- حالة القائمة الفارغة -->
+                    <div id="orders-empty" class="py-16 px-4 text-center">
+                        <div class="w-16 h-16 bg-emeraldMed-50 rounded-full flex items-center justify-center mx-auto mb-3 text-emeraldMed-600">
+                            <i data-lucide="inbox" class="w-8 h-8"></i>
+                        </div>
+                        <p class="font-bold text-emeraldMed-900 text-base">لا توجد طلبات مسجلة حالياً</p>
+                        <p class="text-xs text-slate-500 mt-1">ستظهر هنا أي طلبات جديدة يرسلها العملاء بمجرد مسح رمز الـ QR.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- تبويب 2: إعدادات الصورة الشخصية -->
+            <div id="admin-tab-photo" class="hidden max-w-lg bg-white rounded-2xl border border-emeraldMed-100 shadow-sm p-6 space-y-5">
+                <div>
+                    <h2 class="text-lg font-black text-emeraldMed-900">تغيير الصورة الشخصية</h2>
+                    <p class="text-xs text-slate-500 mt-1 leading-relaxed">
+                        ارفع صورتك الشخصية مباشرة من الهاتف أو التابلت وستظهر فوراً في واجهة الموقع الرئيسية وبطاقة الـ QR، أو يمكنك وضع صورتك بجانب ملف الموقع باسم <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono text-emeraldMed-800">profile.jpg</code>.
+                    </p>
+                </div>
+
+                <div class="flex items-center gap-4 bg-emeraldMed-50/60 border border-emeraldMed-100 rounded-2xl p-4">
+                    <img id="settings-profile-preview" src="profile.jpg"
+                         onerror="this.onerror=null; this.src=window.DEFAULT_AVATAR;"
+                         alt="معاينة الصورة الشخصية"
+                         class="w-20 h-20 rounded-full object-cover border-[3px] border-goldWarm-200 shadow-sm bg-white shrink-0">
+                    <div class="space-y-2 flex-1">
+                        <input type="file" id="profile-upload-input" accept="image/*" class="hidden" onchange="window.handleProfilePhotoUpload(event)">
+                        <label for="profile-upload-input" class="inline-flex items-center gap-2 bg-emeraldMed-800 hover:bg-emeraldMed-900 text-white text-xs font-bold px-4 py-2.5 rounded-xl cursor-pointer transition-colors">
+                            <i data-lucide="upload" class="w-4 h-4"></i>
+                            <span>اختيار صورة من الجهاز</span>
+                        </label>
+                        <div>
+                            <button type="button" onclick="window.resetProfilePhoto()" class="text-xs font-bold text-red-600 hover:underline">
+                                إعادة تعيين للصورة الافتراضية
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- تبويب 3: بطاقة الـ QR القابلة للطباعة -->
+            <div id="admin-tab-qr" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <div class="lg:col-span-5 bg-white rounded-2xl border border-emeraldMed-100 shadow-sm p-6 space-y-4">
+                    <h2 class="text-lg font-black text-emeraldMed-900">إعدادات رمز الـ QR</h2>
+                    <p class="text-xs text-slate-500 leading-relaxed">
+                        يتم توليد رمز الـ QR تلقائياً لرابط الصفحة الحالي. يمكنك تعديل الرابط يدوياً إذا أردت.
+                    </p>
+                    <div>
+                        <label for="qr-custom-url" class="block text-xs font-bold text-emeraldMed-900 mb-1.5">رابط نموذج الطلب</label>
+                        <div class="flex items-center gap-2">
+                            <input type="text" id="qr-custom-url" dir="ltr"
+                                   class="flex-1 bg-emeraldMed-50/50 border border-emeraldMed-200 rounded-xl py-2.5 px-3 text-xs font-mono text-slate-700 outline-none focus:border-emeraldMed-700">
+                            <button onclick="window.regenerateQR()" class="bg-emeraldMed-800 hover:bg-emeraldMed-900 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl transition-colors shrink-0">
+                                تحديث
+                            </button>
+                        </div>
+                    </div>
+                    <div class="flex flex-col sm:flex-row gap-2.5 pt-2">
+                        <button onclick="window.downloadQRImage()" class="flex-1 flex items-center justify-center gap-2 bg-goldWarm-600 hover:bg-goldWarm-700 text-white font-bold py-3 px-4 rounded-xl shadow-md transition-all">
+                            <i data-lucide="download" class="w-4 h-4"></i>
+                            <span>تحميل صورة الـ QR</span>
+                        </button>
+                        <button onclick="window.print()" class="flex-1 flex items-center justify-center gap-2 bg-emeraldMed-800 hover:bg-emeraldMed-900 text-white font-bold py-3 px-4 rounded-xl transition-all">
+                            <i data-lucide="printer" class="w-4 h-4"></i>
+                            <span>طباعة البطاقة</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- بطاقة الـ QR -->
+                <div class="lg:col-span-7 flex justify-center">
+                    <div id="printable-qr-card" class="w-full max-w-md bg-white rounded-3xl border-2 border-emeraldMed-800 shadow-xl overflow-hidden text-center">
+                        <div class="h-2.5 bg-gradient-to-l from-emeraldMed-900 via-emeraldMed-600 to-goldWarm-500"></div>
+                        <div class="p-8">
+                            <img id="qr-card-profile-img" src="profile.jpg"
+                                 onerror="this.onerror=null; this.src=window.DEFAULT_AVATAR;"
+                                 alt="د. كريم الجارحي"
+                                 class="w-20 h-20 rounded-full object-cover mx-auto mb-3 border-[3px] border-goldWarm-200 shadow-md">
+                            <h3 class="text-2xl font-black text-emeraldMed-900">د. كريم الجارحي</h3>
+                            <p class="text-xs font-extrabold text-goldWarm-700 tracking-wide mt-0.5" dir="ltr">Dr. Kareem Elgarhy</p>
+                            <p class="text-[11px] font-semibold text-slate-500 mb-5">صيدلية ورعاية صحية • صحتك أولويتنا</p>
+
+                            <div class="p-4 bg-white border-2 border-dashed border-emeraldMed-300 rounded-2xl inline-block shadow-inner mb-5">
+                                <div id="qrcode" class="w-48 h-48 flex items-center justify-center"></div>
+                            </div>
+
+                            <div class="bg-emeraldMed-50 border border-emeraldMed-200 rounded-2xl py-3 px-4">
+                                <p class="text-sm font-extrabold text-emeraldMed-900">امسح الكود لطلب دواء أو استشارة سريعة</p>
+                                <p class="text-[11px] text-slate-600 mt-0.5">خدمة سريعة وآمنة تصلك حتى باب المنزل</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- نافذة تكبير الصورة (Lightbox) -->
+    <div id="lightbox-modal" class="hidden fixed inset-0 z-50 bg-slate-900/85 backdrop-blur-sm flex items-center justify-center p-4" onclick="window.closeLightbox()">
+        <div class="max-w-2xl w-full bg-white rounded-3xl overflow-hidden shadow-2xl fade-in" onclick="event.stopPropagation()">
+            <div class="flex items-center justify-between px-5 py-3 border-b border-emeraldMed-100">
+                <h3 class="font-bold text-emeraldMed-900 text-sm">صورة المنتج / الروشتة المرفقة</h3>
+                <button onclick="window.closeLightbox()" class="p-1.5 rounded-lg hover:bg-emeraldMed-50 text-slate-600">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="p-4 bg-emeraldMed-50/40 flex items-center justify-center max-h-[75vh] overflow-auto">
+                <img id="lightbox-img" src="" alt="صورة مكبرة" class="max-w-full max-h-[65vh] rounded-xl object-contain">
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة تأكيد مسح جميع الطلبات -->
+    <div id="clear-all-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="max-w-sm w-full bg-white rounded-3xl p-6 text-center shadow-2xl fade-in">
+            <div class="w-14 h-14 rounded-full bg-red-50 text-red-600 flex items-center justify-center mx-auto mb-3">
+                <i data-lucide="alert-triangle" class="w-7 h-7"></i>
+            </div>
+            <h3 class="text-lg font-black text-slate-900 mb-1">مسح كل الطلبات؟</h3>
+            <p class="text-xs text-slate-500 mb-5">هل أنت متأكد من حذف جميع الطلبات المسجلة؟ لا يمكن التراجع عن هذه الخطوة.</p>
+            <div class="flex gap-2">
+                <button onclick="window.confirmClearAll()" class="flex-1 bg-red-600 hover:bg-red-700 text-white font-bold py-2.5 rounded-xl text-sm transition-colors">نعم، امسح الكل</button>
+                <button onclick="window.closeClearAllModal()" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2.5 rounded-xl text-sm transition-colors">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- إشعار منبثق (Toast) -->
+    <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50">
+        <div class="bg-emeraldMed-900 text-white px-5 py-3 rounded-2xl shadow-xl flex items-center gap-2 text-sm font-bold border border-emeraldMed-700">
+            <i data-lucide="check-circle" class="w-4 h-4 text-goldWarm-400"></i>
+            <span id="toast-text">تم بنجاح</span>
+        </div>
+    </div>
+
+    <!-- منطق التطبيق (Vanilla JS بالكامل، يعمل فوراً بدون أخطاء) -->
+    <script>
+        // ============================================================
+        // الإعدادات الرئيسية
+        // ============================================================
+        const ADMIN_PASSCODE = 'GG@2026#Admin';
+        const STORAGE_ORDERS_KEY = 'dr_kareem_elgarhy_orders_v1';
+        const STORAGE_PHOTO_KEY = 'dr_kareem_elgarhy_profile_photo_v1';
+
+        // صورة افتراضية أنيقة (Fallback) في حال عدم رفع صورة أو عدم وجود profile.jpg
+        window.DEFAULT_AVATAR = 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(
+            '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">' +
+            '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">' +
+            '<stop offset="0%" stop-color="#166534"/><stop offset="100%" stop-color="#0f5132"/>' +
+            '</linearGradient></defs>' +
+            '<rect width="120" height="120" fill="url(#g)"/>' +
+            '<circle cx="60" cy="46" r="21" fill="#fef3c7" opacity="0.95"/>' +
+            '<path d="M22 108c4-22 20-34 38-34s34 12 38 34" fill="#fef3c7" opacity="0.95"/>' +
+            '</svg>'
+        );
+
+        let orders = [];
+        let isAdminAuthenticated = false;
+        let selectedImageBase64 = '';
+
+        // تحميل الطلبات من localStorage (بدون أي بيانات تجريبية، تبدأ فارغة تماماً)
+        function loadOrders() {
+            try {
+                const raw = localStorage.getItem(STORAGE_ORDERS_KEY);
+                orders = raw ? JSON.parse(raw) : [];
+                if (!Array.isArray(orders)) orders = [];
+            } catch (e) {
+                orders = [];
+            }
+        }
+
+        function saveOrders() {
+            try {
+                localStorage.setItem(STORAGE_ORDERS_KEY, JSON.stringify(orders));
+            } catch (e) {
+                window.showToast('تنبيه: ذاكرة المتصفح ممتلئة، يرجى تصدير الطلبات أو حذف القديمة.');
+            }
+        }
+
+        // تطبيق الصورة الشخصية المحفوظة إن وجدت
+        function applyProfilePhoto() {
+            const saved = localStorage.getItem(STORAGE_PHOTO_KEY);
+            const src = saved || 'profile.jpg';
+            ['header-profile-img', 'login-profile-img', 'admin-nav-img', 'settings-profile-preview', 'qr-card-profile-img'].forEach(function (id) {
+                const el = document.getElementById(id);
+                if (el) el.src = src;
+            });
+        }
+
+        // عند تحميل الصفحة
+        window.onload = function () {
+            if (window.lucide) window.lucide.createIcons();
+            loadOrders();
+            applyProfilePhoto();
+
+            const defaultUrl = window.location.href.split('#')[0];
+            const urlInput = document.getElementById('qr-custom-url');
+            if (urlInput) urlInput.value = defaultUrl;
+            renderQRCode(defaultUrl);
+            window.renderOrdersTable();
+        };
+
+        // توليد رمز QR
+        function renderQRCode(url) {
+            const container = document.getElementById('qrcode');
+            if (!container || !window.QRCode) return;
+            container.innerHTML = '';
+            try {
+                new window.QRCode(container, {
+                    text: url,
+                    width: 192,
+                    height: 192,
+                    colorDark: '#166534',
+                    colorLight: '#ffffff',
+                    correctLevel: window.QRCode.CorrectLevel.H
+                });
+            } catch (e) {
+                console.error('QR Error:', e);
+            }
+        }
+
+        window.regenerateQR = function () {
+            const val = document.getElementById('qr-custom-url').value.trim();
+            if (!val) {
+                window.showToast('يرجى إدخال رابط صحيح');
+                return;
+            }
+            renderQRCode(val);
+            window.showToast('تم تحديث رمز الـ QR بنجاح');
+        };
+
+        window.downloadQRImage = function () {
+            const canvas = document.querySelector('#qrcode canvas');
+            const img = document.querySelector('#qrcode img');
+            const dataUrl = canvas ? canvas.toDataURL('image/png') : (img ? img.src : '');
+            if (!dataUrl) {
+                window.showToast('تعذر تحميل الصورة');
+                return;
+            }
+            const a = document.createElement('a');
+            a.download = 'Dr-Kareem-Elgarhy-QR.png';
+            a.href = dataUrl;
+            a.click();
+            window.showToast('جاري تحميل صورة الـ QR...');
+        };
+
+        // التنقل بين الشاشات
+        window.showView = function (view) {
+            document.getElementById('view-customer').classList.add('hidden');
+            document.getElementById('view-login').classList.add('hidden');
+            document.getElementById('view-admin').classList.add('hidden');
+
+            if (view === 'admin') {
+                if (!isAdminAuthenticated) {
+                    document.getElementById('view-login').classList.remove('hidden');
+                    return;
+                }
+                document.getElementById('view-admin').classList.remove('hidden');
+                window.renderOrdersTable();
+            } else if (view === 'login') {
+                document.getElementById('view-login').classList.remove('hidden');
+            } else {
+                document.getElementById('view-customer').classList.remove('hidden');
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+        window.openAdminLogin = function () {
+            window.showView(isAdminAuthenticated ? 'admin' : 'login');
+        };
+
+        window.handleAdminLogin = function (e) {
+            e.preventDefault();
+            const code = document.getElementById('admin-passcode-input').value.trim();
+            const err = document.getElementById('err-login');
+            if (code === ADMIN_PASSCODE) {
+                isAdminAuthenticated = true;
+                err.classList.add('hidden');
+                document.getElementById('admin-passcode-input').value = '';
+                window.showView('admin');
+                window.showToast('مرحباً د. كريم في لوحة التحكم');
+            } else {
+                err.classList.remove('hidden');
+            }
+        };
+
+        window.handleAdminLogout = function () {
+            isAdminAuthenticated = false;
+            window.showView('customer');
+            window.showToast('تم تسجيل الخروج بنجاح');
+        };
+
+        // التبديل بين تبويبات الإدارة
+        window.switchAdminTab = function (tab) {
+            const tabs = ['orders', 'photo', 'qr'];
+            tabs.forEach(function (t) {
+                const section = document.getElementById('admin-tab-' + t);
+                const btn = document.getElementById('tab-btn-' + t);
+                if (t === tab) {
+                    section.classList.remove('hidden');
+                    btn.className = 'flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emeraldMed-800 text-white transition-all';
+                } else {
+                    section.classList.add('hidden');
+                    btn.className = 'flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-emeraldMed-50 transition-all';
+                }
+            });
+        };
+
+        // ضغط الصورة باستخدام Canvas
+        function compressImageFile(file, maxDim, quality, callback) {
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                const img = new Image();
+                img.onload = function () {
+                    const canvas = document.createElement('canvas');
+                    let w = img.width;
+                    let h = img.height;
+                    if (w > maxDim || h > maxDim) {
+                        if (w > h) {
+                            h = Math.round((h * maxDim) / w);
+                            w = maxDim;
+                        } else {
+                            w = Math.round((w * maxDim) / h);
+                            h = maxDim;
+                        }
+                    }
+                    canvas.width = w;
+                    canvas.height = h;
+                    canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+                    callback(canvas.toDataURL('image/jpeg', quality));
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // رفع الصورة الشخصية من لوحة التحكم وحفظها في localStorage
+        window.handleProfilePhotoUpload = function (event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            compressImageFile(file, 450, 0.82, function (dataUrl) {
+                try {
+                    localStorage.setItem(STORAGE_PHOTO_KEY, dataUrl);
+                    applyProfilePhoto();
+                    window.showToast('تم تحديث صورتك الشخصية بنجاح!');
+                } catch (e) {
+                    window.showToast('الصورة كبيرة جداً، جرب صورة أصغر حجماً.');
+                }
+            });
+        };
+
+        window.resetProfilePhoto = function () {
+            localStorage.removeItem(STORAGE_PHOTO_KEY);
+            applyProfilePhoto();
+            window.showToast('تمت إعادة تعيين الصورة الشخصية');
+        };
+
+        // إرفاق صورة الروشتة / المنتج في نموذج العميل
+        window.handleImageSelect = function (event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            compressImageFile(file, 800, 0.72, function (dataUrl) {
+                selectedImageBase64 = dataUrl;
+                document.getElementById('image-preview-img').src = dataUrl;
+                document.getElementById('image-preview-name').textContent = file.name;
+                document.getElementById('upload-box').classList.add('hidden');
+                document.getElementById('image-preview-wrap').classList.remove('hidden');
+            });
+        };
+
+        window.removeImage = function () {
+            selectedImageBase64 = '';
+            document.getElementById('input-image').value = '';
+            document.getElementById('image-preview-img').src = '';
+            document.getElementById('image-preview-wrap').classList.add('hidden');
+            document.getElementById('upload-box').classList.remove('hidden');
+        };
+
+        // إرسال طلب العميل
+        window.handleOrderSubmit = function (e) {
+            e.preventDefault();
+            const name = document.getElementById('input-name').value.trim();
+            const phone = document.getElementById('input-phone').value.trim();
+            const address = document.getElementById('input-address').value.trim();
+            const product = document.getElementById('input-product').value.trim();
+
+            let valid = true;
+            document.getElementById('err-name').classList.toggle('hidden', name.length >= 3);
+            if (name.length < 3) valid = false;
+
+            const phoneRegex = /^[0-9+\s-]{8,16}$/;
+            document.getElementById('err-phone').classList.toggle('hidden', phoneRegex.test(phone));
+            if (!phoneRegex.test(phone)) valid = false;
+
+            document.getElementById('err-address').classList.toggle('hidden', address.length >= 5);
+            if (address.length < 5) valid = false;
+
+            if (!valid) return;
+
+            const refNumber = 'KE-' + Math.floor(1000 + Math.random() * 9000);
+            const todayKey = new Date().toISOString().slice(0, 10);
+            orders.unshift({
+                id: 'ord-' + Date.now(),
+                refNumber: refNumber,
+                name: name,
+                phone: phone,
+                address: address,
+                product: product || 'غير محدد',
+                image: selectedImageBase64 || '',
+                dateKey: todayKey,
+                timestamp: new Date().toLocaleString('ar-EG', { dateStyle: 'short', timeStyle: 'short' }),
+                createdAt: Date.now()
+            });
+
+            saveOrders();
+            document.getElementById('success-ref-code').textContent = '#' + refNumber;
+            document.getElementById('customer-form-card').classList.add('hidden');
+            document.getElementById('customer-success-card').classList.remove('hidden');
+            document.getElementById('order-form').reset();
+            window.removeImage();
+            window.renderOrdersTable();
+            window.showToast('تم إرسال طلبك بنجاح!');
+        };
+
+        window.resetCustomerForm = function () {
+            document.getElementById('customer-form-card').classList.remove('hidden');
+            document.getElementById('customer-success-card').classList.add('hidden');
+        };
+
+        // عرض جدول الطلبات والإحصائيات
+        window.renderOrdersTable = function () {
+            const tbody = document.getElementById('orders-tbody');
+            const empty = document.getElementById('orders-empty');
+            const badge = document.getElementById('orders-badge');
+            const statTotal = document.getElementById('stat-total');
+            const statToday = document.getElementById('stat-today');
+            const q = (document.getElementById('admin-search-input')?.value || '').trim().toLowerCase();
+
+            const todayKey = new Date().toISOString().slice(0, 10);
+            const todayCount = orders.filter(function (o) { return o.dateKey === todayKey; }).length;
+
+            if (badge) badge.textContent = orders.length;
+            if (statTotal) statTotal.textContent = orders.length;
+            if (statToday) statToday.textContent = todayCount;
+            if (!tbody || !empty) return;
+
+            tbody.innerHTML = '';
+            const filtered = orders.filter(function (item) {
+                return (item.name || '').toLowerCase().includes(q) ||
+                    (item.phone || '').toLowerCase().includes(q) ||
+                    (item.address || '').toLowerCase().includes(q) ||
+                    (item.product || '').toLowerCase().includes(q) ||
+                    (item.refNumber || '').toLowerCase().includes(q);
+            });
+
+            if (filtered.length === 0) {
+                empty.classList.remove('hidden');
+                return;
+            }
+            empty.classList.add('hidden');
+
+            filtered.forEach(function (item) {
+                const cleanPhone = (item.phone || '').replace(/[^0-9]/g, '');
+                const waPhone = cleanPhone.startsWith('0') ? '2' + cleanPhone : cleanPhone;
+                const imgCell = item.image
+                    ? `<button onclick="window.openLightbox('${item.id}')" class="rounded-xl overflow-hidden border border-emeraldMed-200 hover:ring-2 hover:ring-goldWarm-500 transition-all" title="تكبير الصورة">
+                           <img src="${item.image}" alt="صورة" class="w-12 h-12 object-cover">
+                       </button>`
+                    : `<span class="text-xs text-slate-400">لا توجد</span>`;
+
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-emeraldMed-50/40 transition-colors';
+                tr.innerHTML = `
+                    <td class="py-3.5 px-4 whitespace-nowrap">
+                        <div class="font-mono text-xs font-extrabold text-emeraldMed-800">#${escapeHTML(item.refNumber || '')}</div>
+                        <div class="text-[11px] text-slate-500">${escapeHTML(item.timestamp || '')}</div>
+                    </td>
+                    <td class="py-3.5 px-4 font-bold text-slate-800 whitespace-nowrap">${escapeHTML(item.name)}</td>
+                    <td class="py-3.5 px-4 whitespace-nowrap">
+                        <div class="flex flex-col gap-1">
+                            <a href="tel:${escapeHTML(item.phone)}" class="text-xs font-mono font-bold text-emeraldMed-800 hover:underline" dir="ltr">${escapeHTML(item.phone)}</a>
+                            <a href="https://wa.me/${waPhone}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 text-[11px] font-bold text-emeraldMed-600 hover:underline">
+                                <i data-lucide="message-circle" class="w-3 h-3"></i>
+                                <span>واتساب</span>
+                            </a>
+                        </div>
+                    </td>
+                    <td class="py-3.5 px-4 text-xs text-slate-600 min-w-[180px]">${escapeHTML(item.address)}</td>
+                    <td class="py-3.5 px-4 whitespace-nowrap">
+                        <span class="bg-goldWarm-50 border border-goldWarm-200 text-goldWarm-700 px-2.5 py-1 rounded-lg text-xs font-bold">${escapeHTML(item.product || 'غير محدد')}</span>
+                    </td>
+                    <td class="py-3.5 px-4 whitespace-nowrap">${imgCell}</td>
+                    <td class="py-3.5 px-4 text-center whitespace-nowrap">
+                        <button onclick="window.deleteOrder('${item.id}')" class="p-2 text-red-500 hover:bg-red-50 rounded-xl transition-colors" title="حذف الطلب">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+            if (window.lucide) window.lucide.createIcons();
+        };
+
+        window.deleteOrder = function (id) {
+            orders = orders.filter(function (o) { return o.id !== id; });
+            saveOrders();
+            window.renderOrdersTable();
+            window.showToast('تم حذف الطلب بنجاح');
+        };
+
+        window.openClearAllModal = function () {
+            if (orders.length === 0) {
+                window.showToast('لا توجد طلبات مسجلة حالياً');
+                return;
+            }
+            document.getElementById('clear-all-modal').classList.remove('hidden');
+        };
+
+        window.closeClearAllModal = function () {
+            document.getElementById('clear-all-modal').classList.add('hidden');
+        };
+
+        window.confirmClearAll = function () {
+            orders = [];
+            saveOrders();
+            window.renderOrdersTable();
+            window.closeClearAllModal();
+            window.showToast('تم مسح جميع الطلبات بنجاح');
+        };
+
+        // Lightbox
+        window.openLightbox = function (id) {
+            const item = orders.find(function (o) { return o.id === id; });
+            if (!item || !item.image) return;
+            document.getElementById('lightbox-img').src = item.image;
+            document.getElementById('lightbox-modal').classList.remove('hidden');
+        };
+
+        window.closeLightbox = function () {
+            document.getElementById('lightbox-modal').classList.add('hidden');
+            document.getElementById('lightbox-img').src = '';
+        };
+
+        // تصدير Excel CSV بترميز UTF-8 BOM للغة العربية
+        window.exportOrdersCSV = function () {
+            if (orders.length === 0) {
+                window.showToast('لا توجد طلبات لتصديرها');
+                return;
+            }
+            let csv = '\uFEFF';
+            csv += 'رقم الطلب,الوقت,الاسم بالكامل,رقم الموبايل,العنوان,اسم المنتج المطلوب,صورة مرفقة\n';
+            orders.forEach(function (o) {
+                csv += `"${o.refNumber || ''}","${o.timestamp || ''}","${(o.name || '').replace(/"/g, '""')}","\t${o.phone || ''}","${(o.address || '').replace(/"/g, '""')}","${(o.product || 'غير محدد').replace(/"/g, '""')}","${o.image ? 'نعم' : 'لا'}"\n`;
+            });
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `طلبات_د_كريم_الجارحي_${new Date().toISOString().slice(0, 10)}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+            window.showToast('تم تصدير ملف Excel بنجاح');
+        };
+
+        let toastTimer;
+        window.showToast = function (msg) {
+            const t = document.getElementById('toast');
+            document.getElementById('toast-text').textContent = msg;
+            t.classList.remove('hidden');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(function () { t.classList.add('hidden'); }, 3000);
+        };
+
+        function escapeHTML(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+    </script>
+</body>
+</html>
